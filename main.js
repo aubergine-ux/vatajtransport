@@ -33,7 +33,7 @@ if ("IntersectionObserver" in window) {
     ["Pickup date", "date"]
   ];
   function update() {
-    var lines = ["Hi Alex, I'd like a quote."];
+    var lines = ["Hi Ruby, I'd like a quote."];
     fields.forEach(function (f) {
       lines.push(f[0] + ": " + form.elements[f[1]].value.trim());
     });
