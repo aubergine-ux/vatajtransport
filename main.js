@@ -40,7 +40,7 @@ if ("IntersectionObserver" in window) {
     var body = encodeURIComponent(lines.join("\n"));
     // "?&body=" is the form both iOS and Android accept
     text.href = "sms:+19144629633?&body=" + body;
-    email.href = "mailto:vatajxf@mailbox.org?subject=" + encodeURIComponent("Quote request") + "&body=" + body;
+    email.href = "mailto:ruby@ferrislaketransport.com?subject=" + encodeURIComponent("Quote request") + "&body=" + body;
   }
   form.addEventListener("input", update);
   form.addEventListener("submit", function (e) { e.preventDefault(); });
