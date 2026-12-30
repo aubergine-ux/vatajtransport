@@ -1,11 +1,19 @@
 {
-  // Static site served by Cloudflare Workers static assets. Deploy with: npx wrangler deploy
+  // Static site served by Cloudflare Workers static assets, plus worker.js for the view counter.
+  // Deploy with: npx wrangler deploy
   "name": "ferrislaketransport",
   "compatibility_date": "2026-11-01",
+  "main": "worker.js",
   "assets": {
     "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
     "not_found_handling": "404-page"
   },
+  "durable_objects": {
+    "bindings": [{ "name": "VIEWS", "class_name": "ViewCounter" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ViewCounter"] }],
   "routes": [
     { "pattern": "ferrislaketransport.com", "custom_domain": true },
     { "pattern": "www.ferrislaketransport.com", "custom_domain": true }

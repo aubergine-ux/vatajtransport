@@ -6,6 +6,7 @@
 node_modules
 assets
 wrangler.jsonc
+worker.js
 README.md
 CNAME
 .directory

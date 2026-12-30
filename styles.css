@@ -177,7 +177,7 @@ h2::before { /* short lane dash above every section heading */
 .contact-btn:hover { color: var(--white); background: var(--green-deep); }
 .contact-btn:hover::after { transform: translate(4px, -50%); }
 .contact-btn small { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; opacity: .75; }
-.contact-btn span { display: block; font-size: clamp(1.2rem, 5vw, 1.5rem); font-weight: 800; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.contact-btn span { display: block; font-size: clamp(1rem, 4.4vw, 1.5rem); font-weight: 800; letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .contact-btn--light { color: var(--green); background: var(--white); }
 .contact-btn--light::after { color: var(--green); }
 .contact-btn--light:hover::after { color: var(--gold); }
