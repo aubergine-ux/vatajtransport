@@ -15,6 +15,11 @@ export class ViewCounter extends DurableObject {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // Home page: always https, without www
+    const www = url.hostname === "www.ferrislaketransport.com";
+    if (url.pathname === "/" && (www || (url.hostname === "ferrislaketransport.com" && url.protocol === "http:"))) {
+      return Response.redirect("https://ferrislaketransport.com/" + url.search, 301);
+    }
     if (url.pathname !== "/api/views") return env.ASSETS.fetch(request);
 
     const counter = env.VIEWS.get(env.VIEWS.idFromName("site"));
