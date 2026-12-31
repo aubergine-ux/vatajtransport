@@ -11,6 +11,8 @@
     "run_worker_first": ["/", "/api/*"],
     "not_found_handling": "404-page"
   },
+  // Backup email for each quote request. Sent from the quotes subdomain, so the main domain's mailbox.org records stay as they are.
+  "send_email": [{ "name": "EMAIL", "destination_address": "ruby@ferrislaketransport.com" }],
   "durable_objects": {
     "bindings": [{ "name": "VIEWS", "class_name": "ViewCounter" }, { "name": "QUOTES", "class_name": "QuoteInbox" }]
   },
