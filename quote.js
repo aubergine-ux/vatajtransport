@@ -1,5 +1,6 @@
 // Instant price for one vehicle, New York pickups and deliveries only.
 // Every price covers the whole round trip, not just the miles with the vehicle on.
+// Upstate trips also get a lower flexible-date price, for when the truck is already going that way.
 var Quote = (function () {
   var PRICE = {
     base: 220,       // every job
@@ -64,10 +65,10 @@ var Quote = (function () {
     });
     return best;
   }
+  function upstate(p) { return p[0] > 42.3 || p[1] < -74.9; }
   function road(a, b) {
     var l = leg(a, b), miles = l.miles * 1.31 + 3;
-    var upstate = [a, b].some(function (p) { return p[0] > 42.3 || p[1] < -74.9; });
-    return { miles: miles, toll: l.toll + (upstate && miles > 75 ? miles * THRUWAY : 0) };
+    return { miles: miles, toll: l.toll + ((upstate(a) || upstate(b)) && miles > 75 ? miles * THRUWAY : 0) };
   }
 
   function place(zips, zip) {
@@ -96,13 +97,17 @@ var Quote = (function () {
     var sum = PRICE.base + haul.miles * PRICE.loaded + empty * PRICE.empty + out.toll + haul.toll + back.toll;
     if (total > PRICE.dayMiles) sum += PRICE.overnight;
     sum -= Math.max(0, total - PRICE.farFrom) * PRICE.farOff;
-    if (job.large || LARGE.test(job.vehicle || "")) sum += PRICE.large;
-    if (job.runs === "no") sum += PRICE.dead;
-    if (job.runs === "stuck") sum += PRICE.stuck;
-    if (job.auction) sum += PRICE.auction;
-    sum = Math.max(sum, PRICE.min);
+    var extra = 0;
+    if (job.large || LARGE.test(job.vehicle || "")) extra += PRICE.large;
+    if (job.runs === "no") extra += PRICE.dead;
+    if (job.runs === "stuck") extra += PRICE.stuck;
+    if (job.auction) extra += PRICE.auction;
+    sum = Math.max(sum + extra, PRICE.min);
     if (job.rush) sum += PRICE.rush;
-    return { price: Math.ceil(sum / 5) * 5, miles: Math.max(1, Math.round(haul.miles)), total: total };
+    // Flexible date: only the miles with the vehicle on, shown when it saves a real amount
+    var flex = Math.max(PRICE.base + haul.miles * PRICE.loaded + haul.toll + extra, PRICE.min);
+    var show = (upstate(job.from) || upstate(job.to)) && sum - flex >= 75;
+    return { price: Math.ceil(sum / 5) * 5, flex: show ? Math.ceil(flex / 5) * 5 : 0, miles: Math.max(1, Math.round(haul.miles)), total: total };
   }
 
   function nth(year, month, day, n) { // nth weekday of a month; n = -1 for the last
@@ -141,15 +146,18 @@ if (typeof document !== "undefined") (function () {
       return r.json();
     }).then(function (z) { zips = z; update(); }).catch(function () { loading = null; failed = true; update(); });
   }
-  function show(big, small) {
-    var html = [document.createElement("strong"), document.createElement("span")];
-    html[0].textContent = big;
-    html[1].textContent = small;
-    if (out.textContent === big + small) return;
+  function show(big, small, more) {
+    if (out.textContent === big + small + more) return;
     out.textContent = "";
-    out.appendChild(html[0]);
-    out.appendChild(html[1]);
+    [["strong", big], ["span", small], ["span", more]].forEach(function (part) {
+      if (!part[1]) return;
+      var el = document.createElement(part[0]);
+      el.textContent = part[1];
+      if (part[1] === more) el.className = "bol-flex";
+      out.appendChild(el);
+    });
   }
+  function dollars(n) { return "$" + n.toLocaleString("en-US"); }
 
   function result() {
     var a = f.pickup.value.trim().slice(0, 5), b = f.delivery.value.trim().slice(0, 5);
@@ -169,7 +177,7 @@ if (typeof document !== "undefined") (function () {
     });
     if (q.call) return ["Call or text for a price", q.call === "place" ? "This one needs a quick look at the route first." : "This one needs a quick look at the vehicle first."];
     var trip = from.town + " to " + to.town + ", about " + q.miles + (q.miles === 1 ? " mile" : " miles");
-    return ["$" + q.price.toLocaleString("en-US"), trip + ". Tolls included" + (rush ? ", with $50 for a same-day or holiday pickup." : "."), q, trip];
+    return [dollars(q.price), trip + ". Tolls included" + (rush ? ", with $50 for a same-day or holiday pickup." : "."), q, trip];
   }
   function nice(day) {
     return new Date(day + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric" });
@@ -177,7 +185,8 @@ if (typeof document !== "undefined") (function () {
 
   function update() {
     var r = result();
-    show(r[0], r[1]);
+    var flex = r[2] ? r[2].flex : 0;
+    show(r[0], r[1], flex ? "Flexible on the date? From " + dollars(flex) + " when we’re already headed that way. Ask us and we’ll tell you if a trip is coming up." : "");
     out.classList.toggle("has-price", !!r[2]);
     var lines = ["Hi Ruby, I'd like a quote.",
       "Pickup ZIP: " + f.pickup.value.trim(),
@@ -187,6 +196,7 @@ if (typeof document !== "undefined") (function () {
       "Pickup date: " + (f.date.value ? nice(f.date.value) : "")];
     if (f.auction.checked) lines.push("Picking up from an auction");
     if (r[2]) lines.push("Website estimate: " + r[0]);
+    if (flex) lines.push("Flexible date: from " + dollars(flex) + ", if you're headed that way");
     var body = encodeURIComponent(lines.join("\n"));
     // "?&body=" is the form both iOS and Android accept
     text.href = "sms:+19144629633?&body=" + body;
