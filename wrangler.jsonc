@@ -1,5 +1,6 @@
 {
-  // Static site served by Cloudflare Workers static assets, plus worker.js for the view counter.
+  // Static site served by Cloudflare Workers static assets, plus worker.js for the view counter and quote requests.
+  // Truck Desk collects the requests with a private key: npx wrangler secret put DESK_KEY
   // Deploy with: npx wrangler deploy
   "name": "ferrislaketransport",
   "compatibility_date": "2026-11-01",
@@ -11,9 +12,12 @@
     "not_found_handling": "404-page"
   },
   "durable_objects": {
-    "bindings": [{ "name": "VIEWS", "class_name": "ViewCounter" }]
+    "bindings": [{ "name": "VIEWS", "class_name": "ViewCounter" }, { "name": "QUOTES", "class_name": "QuoteInbox" }]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ViewCounter"] }],
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["ViewCounter"] },
+    { "tag": "v2", "new_sqlite_classes": ["QuoteInbox"] }
+  ],
   "routes": [
     { "pattern": "ferrislaketransport.com", "custom_domain": true },
     { "pattern": "www.ferrislaketransport.com", "custom_domain": true }

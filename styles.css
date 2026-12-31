@@ -250,6 +250,13 @@ main > .band:last-child { padding-bottom: 130px; } /* room for the footer treeli
 .qprice span { display: block; margin-top: 4px; font-size: .95rem; line-height: 1.4; }
 .qprice.has-price strong { font-size: 2.6rem; letter-spacing: -0.03em; line-height: 1; color: var(--gold); }
 .qprice .flex { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, .3); font-weight: 600; }
+.qgo { width: 100%; text-align: center; }
+.qgo:disabled { opacity: .6; cursor: default; }
+.qsaid { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.4; }
+.qsaid.bad { color: #a92c18; }
+.qsaid[hidden] { display: none; }
+.qor { margin: 0 0 -8px; font-size: .85rem; color: var(--ink-soft); text-align: center; }
+.qtrap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .qsend { display: grid; grid-template-columns: 3fr 2fr; gap: 10px; }
 @media (max-width: 419.98px) { .qsend { grid-template-columns: 1fr; } }
 .qsend .btn { padding: 15px 8px; text-align: center; }

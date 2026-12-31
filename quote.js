@@ -137,6 +137,9 @@ if (typeof document !== "undefined") (function () {
   var out = document.getElementById("quote-price");
   var text = document.getElementById("send-text");
   var email = document.getElementById("send-email");
+  var send = document.getElementById("send-quote");
+  var said = document.getElementById("quote-said");
+  var details = null, sendId = null, sending = false;
   var zips = null, towns = null, loading = null, failed = false;
   var ALIAS = { "manhattan": "new york", "new york city": "new york", "nyc": "new york", "queens": "jamaica" };
 
@@ -283,18 +286,24 @@ if (typeof document !== "undefined") (function () {
     return mark === null ? f.large.checked : mark === "*" || mark === "+";
   }
 
+  // [heading, small print, price, true if this can't be sent as a request]
   function result() {
+    details = null;
     var a = f.pickup.value.trim(), b = f.delivery.value.trim();
     if (!a || !b) return ["Your price", "Enter pickup and delivery to see it."];
-    if (f.runs.value !== "yes") return ["Running vehicles only for now", "We can’t take cars that don’t run yet."];
+    if (f.runs.value !== "yes") return ["Running vehicles only for now", "We can’t take cars that don’t run yet.", null, true];
     if (failed) return ["Call or text for a price", "The price tool didn’t load. You can still send your details below."];
     if (!zips) return ["Working it out", "One moment."];
     var from = find(a), to = find(b);
-    if (!from || !to) return ["Pick a New York town or ZIP", "We don’t know “" + (from ? b : a) + "” yet. Going outside New York? Call or text us."];
+    if (!from || !to) return ["Pick a New York town or ZIP", "We don’t know “" + (from ? b : a) + "” yet. Going outside New York? Call or text us.", null, true];
     var today = Quote.iso(new Date()), day = f.date.value, d = day ? new Date(day + "T12:00:00") : null;
-    if (d && day < f.date.min) return ["Pick a later date", "The first pickup date is " + nice(f.date.min) + "."];
-    if (d && d.getDay() === 0) return ["Pick another day", "We’re closed Sundays."];
+    if (d && day < f.date.min) return ["Pick a later date", "The first pickup date is " + nice(f.date.min) + ".", null, true];
+    if (d && d.getDay() === 0) return ["Pick another day", "We’re closed Sundays.", null, true];
     var rush = !!d && (day === today || Quote.holiday(d));
+    details = {
+      fromTown: from.town, toTown: to.town, fromZip: from.zip, toZip: to.zip, rush: rush,
+      large: large(), known: modelMark() !== null, dually: isTruck() && !!f.dually.value
+    };
     var q = Quote.price({
       from: from, to: to, vehicle: vehicle(), large: large(), known: modelMark() !== null, dually: isTruck() && !!f.dually.value,
       runs: f.runs.value, rush: rush, auction: f.auction.checked
@@ -325,6 +334,61 @@ if (typeof document !== "undefined") (function () {
     email.href = "mailto:ruby@ferrislaketransport.com?subject=" + encodeURIComponent("Quote request") + "&body=" + body;
   }
 
+  // Send the request to Truck Desk
+  function tell(message, bad) {
+    said.textContent = message;
+    said.classList.toggle("bad", !!bad);
+    said.hidden = !message;
+  }
+  function newId() {
+    var n = crypto.getRandomValues(new Uint32Array(4));
+    return Array.prototype.map.call(n, function (x) { return ("0000000" + x.toString(16)).slice(-8); }).join("");
+  }
+  function missing() { // first thing still needed: [message, field to go to]
+    var typed = f.make.value === OTHER || f.model.value === OTHER;
+    if (!f.pickup.value.trim()) return ["Add the pickup town or ZIP first.", f.pickup];
+    if (!f.delivery.value.trim()) return ["Add the delivery town or ZIP first.", f.delivery];
+    if (!f.make.value) return ["Pick the make first.", f.make];
+    if (typed ? !f.other.value.trim() : !f.model.value) return typed ? ["Type the make and model first.", f.other] : ["Pick the model first.", f.model];
+    var digits = f.phone.value.replace(/\D/g, "").length;
+    if (!f.who.value.trim()) return ["Add your name first.", f.who];
+    if (digits < 10 || digits > 15) return ["Add your phone number with the area code, so we can reach you.", f.phone];
+    return null;
+  }
+  function submit(e) {
+    e.preventDefault();
+    if (sending) return;
+    var need = missing();
+    if (need) { tell(need[0], true); need[1].focus(); return; }
+    if (!zips && !failed) { load(); tell("Still working out the price. Try again in a moment.", true); return; }
+    var r = result();
+    if (r[3]) { tell(r[0] + ". " + r[1], true); return; }
+    var body = {
+      id: sendId = sendId || newId(), name: f.who.value.trim(), phone: f.phone.value.trim(), website: f.website.value,
+      from: f.pickup.value.trim(), to: f.delivery.value.trim(), vehicle: vehicle(), date: f.date.value,
+      auction: f.auction.checked, price: r[2] ? r[2].price : null, flex: r[2] ? r[2].flex : null
+    };
+    for (var k in details) body[k] = details[k];
+    sending = send.disabled = true;
+    tell("Sending…");
+    fetch("/api/quotes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function (res) {
+      if (!res.ok) throw new Error(res.status);
+      tell("Request sent. We’ll call or text you at " + body.phone + ".");
+      send.textContent = "Sent";
+      sending = false; // the button stays off until something changes
+    }).catch(function () {
+      sending = send.disabled = false;
+      tell("That didn’t go through. Please use the text or email button below, or call (914) 462-9633.", true);
+    });
+  }
+  function changed() { // edited since the last try, so it counts as a new request
+    if (sending) return;
+    sendId = null;
+    send.disabled = false;
+    send.textContent = "Send request";
+    tell("");
+  }
+
   var now = new Date(), today = Quote.iso(now);
   for (var y = now.getFullYear() + 1; y >= 1950; y--) f.year.appendChild(new Option(y, y));
   options(f.make, "Select", Object.keys(CARS));
@@ -335,7 +399,8 @@ if (typeof document !== "undefined") (function () {
   form.addEventListener("focusin", load);
   form.addEventListener("input", function () { load(); update(); });
   form.addEventListener("change", update); // after fillModels, which runs on the select itself
-  form.addEventListener("submit", function (e) { e.preventDefault(); });
+  form.addEventListener("input", changed);
+  form.addEventListener("submit", submit);
   update();
   list.hidden = true;
   form.hidden = false;
