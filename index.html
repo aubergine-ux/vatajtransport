@@ -151,7 +151,7 @@
         <h1>Car transport based in <span class="hl">New York State</span></h1>
         <p class="hero-sub">Open carrier, door-to-door vehicle transport across the Hudson Valley, New York and the Northeast.</p>
         <div class="hero-cta">
-          <a class="btn" href="#quote">Get a quote</a>
+          <a class="btn" href="#price">Get a price</a>
           <span class="hero-call">or call <a href="tel:+19144629633">(914) 462-9633</a> or <a href="sms:+19144629633">send a text</a></span>
         </div>
       </div>
@@ -331,8 +331,8 @@
       <div class="wrap">
         <h2>How it works</h2>
         <ol class="how-list">
-          <li>Call, text or email with the pickup and delivery locations and the vehicle’s year, make and model.</li>
-          <li>You’ll get a price and a pickup date. Once you confirm, you’re on the schedule.</li>
+          <li>Enter both ZIP codes and your vehicle to <a href="#price">see a price</a>, or call, text or email.</li>
+          <li>We confirm the price and a pickup date with you. Then you’re on the schedule.</li>
           <li>Your vehicle is picked up and delivered, with updates along the way.</li>
         </ol>
       </div>
@@ -361,12 +361,12 @@
       </div>
     </section>
 
-    <!-- QUOTE: contact by phone or email -->
+    <!-- QUOTE: price tool, or contact by phone or email -->
     <section class="band quote" id="quote">
       <div class="wrap quote-inner">
         <div>
           <h2>Get a quote</h2>
-          <p class="quote-sub">Call, text or email for a price.</p>
+          <p class="quote-sub">See a price here, or call, text or email.</p>
           <div class="contact">
             <a class="contact-btn" href="tel:+19144629633">
               <small>Call</small>
@@ -384,8 +384,8 @@
           <p class="hours"><b>Hours</b> Monday to Saturday, 9 am to 9 pm</p>
         </div>
 
-        <div class="bol">
-          <div class="bol-head"><span>Information needed</span></div>
+        <div class="bol" id="price">
+          <div class="bol-head"><span>Price your trip</span></div>
           <ul class="bol-list" id="quote-list">
             <li>Pickup ZIP</li>
             <li>Delivery ZIP</li>
@@ -393,24 +393,35 @@
             <li>Running or not running</li>
             <li>Pickup date</li>
           </ul>
-          <!-- Shown by main.js in place of the list above. Builds a ready-to-send text or email; nothing is submitted from this page. -->
+          <!-- Shown by quote.js in place of the list above. Works out a price and builds a ready-to-send text or email; nothing is submitted from this page. -->
           <form class="bol-form" id="quote-form" hidden>
-            <label>Pickup ZIP <input name="pickup" inputmode="numeric" autocomplete="off" maxlength="10"></label>
-            <label>Delivery ZIP <input name="delivery" inputmode="numeric" autocomplete="off" maxlength="10"></label>
+            <div class="bol-two">
+              <label>Pickup ZIP <input name="pickup" inputmode="numeric" autocomplete="off" maxlength="5"></label>
+              <label>Delivery ZIP <input name="delivery" inputmode="numeric" autocomplete="off" maxlength="5"></label>
+            </div>
             <label>Vehicle year, make and model <input name="vehicle" autocomplete="off" maxlength="80"></label>
-            <label>Running or not running
-              <select name="runs">
-                <option value="">Choose one</option>
-                <option>Running</option>
-                <option>Not running</option>
+            <label>Size
+              <select name="size">
+                <option value="regular">Car, small or midsize SUV</option>
+                <option value="large">Full-size pickup, large SUV or van</option>
               </select>
             </label>
-            <label>Pickup date <input name="date" autocomplete="off" maxlength="60"></label>
+            <label>Does it run?
+              <select name="runs">
+                <option value="">Choose one</option>
+                <option value="yes">Runs and drives</option>
+                <option value="no">Doesn’t run, but rolls and steers</option>
+                <option value="stuck">No keys or wheels won’t turn</option>
+              </select>
+            </label>
+            <label>Pickup date <input name="date" type="date"></label>
+            <label class="bol-check"><input name="auction" type="checkbox"> Picking up from an auction</label>
+            <p class="bol-price" id="quote-price" role="status"></p>
             <div class="bol-send">
               <a class="btn" id="send-text" href="sms:+19144629633">Text it</a>
               <a class="btn btn--light" id="send-email" href="mailto:ruby@ferrislaketransport.com?subject=Quote%20request">Email it</a>
             </div>
-            <p class="bol-note">Opens your texting or email app with these details filled in. Nothing is sent until you press send.</p>
+            <p class="bol-note">This is an estimate for one vehicle, not a booking. We confirm the final price before pickup. The buttons open your texting or email app with these details filled in.</p>
           </form>
         </div>
       </div>
@@ -465,6 +476,7 @@
   </footer>
 
   <script src="main.js" defer></script>
+  <script src="quote.js" defer></script>
   <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "734346c1a98e472299c1a5e0b5b858b2"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

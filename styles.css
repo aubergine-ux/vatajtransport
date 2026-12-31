@@ -209,6 +209,14 @@ h2::before { /* short lane dash above every section heading */
 .btn--light::after { color: var(--green); }
 .btn--light:hover { color: var(--white); }
 .btn--light:hover::after { color: var(--gold); }
+.bol-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.bol-form input[type="date"] { min-height: 48px; -webkit-appearance: none; appearance: none; }
+.bol-form .bol-check { display: flex; align-items: center; gap: 10px; }
+.bol-form .bol-check input { width: 22px; height: 22px; margin: 0; padding: 0; flex: none; accent-color: var(--green); }
+.bol-price { margin: 4px 0 0; padding: 16px 18px; color: var(--white); background: var(--green); border-radius: 3px; }
+.bol-price strong { display: block; font-size: 1.25rem; font-weight: 800; line-height: 1.2; }
+.bol-price span { display: block; margin-top: 4px; font-size: .95rem; line-height: 1.4; }
+.bol-price.has-price strong { font-size: 2.6rem; letter-spacing: -0.03em; line-height: 1; color: var(--gold); }
 .bol-note { margin: 0; font-size: .85rem; color: var(--ink-soft); }
 
 /* 404 */
