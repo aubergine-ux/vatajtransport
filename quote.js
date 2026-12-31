@@ -12,6 +12,8 @@ var Quote = (function () {
     auction: 25,     // waiting at an auction yard
     overnight: 160,  // too far to drive there and back in a day
     dayMiles: 480,
+    farFrom: 200,    // round trips longer than this get the discount below
+    farOff: 0.30,    // off every mile past farFrom
     min: 275
   };
   var OPENS = "2027-01-11"; // first pickup date offered
@@ -93,6 +95,7 @@ var Quote = (function () {
     var empty = out.miles + back.miles, total = empty + haul.miles;
     var sum = PRICE.base + haul.miles * PRICE.loaded + empty * PRICE.empty + out.toll + haul.toll + back.toll;
     if (total > PRICE.dayMiles) sum += PRICE.overnight;
+    sum -= Math.max(0, total - PRICE.farFrom) * PRICE.farOff;
     if (job.large || LARGE.test(job.vehicle || "")) sum += PRICE.large;
     if (job.runs === "no") sum += PRICE.dead;
     if (job.runs === "stuck") sum += PRICE.stuck;
