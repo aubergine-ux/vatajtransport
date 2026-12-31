@@ -160,7 +160,8 @@ h2::before { /* short lane dash above every section heading */
 .trust-text a { color: var(--green); font-weight: 700; }
 
 /* Quote: call, text or email */
-.quote { padding-bottom: 130px; background: var(--paper); }
+.quote { background: var(--paper); }
+main > .band:last-child { padding-bottom: 130px; } /* room for the footer treeline */
 .quote-inner { display: grid; gap: 36px; }
 .quote-sub { color: var(--ink-soft); margin-top: -12px; margin-bottom: 24px; font-size: 1.15rem; }
 .contact { display: grid; gap: 12px; max-width: 440px; }
@@ -220,6 +221,14 @@ h2::before { /* short lane dash above every section heading */
 .bol-price .bol-flex { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .3); font-weight: 600; }
 .bol-note { margin: 0; font-size: .85rem; color: var(--ink-soft); }
 
+/* Phones and tablets: price form first, contact buttons under it */
+@media (max-width: 859.98px) {
+  .quote-inner { gap: 0; }
+  .quote-inner > div:first-child { display: contents; }
+  .quote .bol { margin-bottom: 28px; }
+  .quote .contact, .quote .hours { order: 1; }
+}
+
 /* 404 */
 .notfound { padding: 96px 0 0; overflow: hidden; background: var(--paper); }
 .notfound .road { margin-top: 72px; }
@@ -278,7 +287,7 @@ body:has(.callbar) { padding-bottom: calc(56px + env(safe-area-inset-bottom)); }
   .areas { grid-template-columns: repeat(3, 1fr); gap: 0 28px; }
   .how-list { grid-template-columns: repeat(3, 1fr); gap: 40px; }
   .how-list li { padding-top: 26px; }
-  .quote { padding-bottom: 190px; }
+  main > .band:last-child { padding-bottom: 190px; }
   .quote-inner { grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: start; }
   .foot-inner { grid-template-columns: auto 1fr auto; align-items: center; gap: 40px; }
   .foot-phone { justify-self: center; }

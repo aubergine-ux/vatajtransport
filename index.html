@@ -135,10 +135,10 @@
     <div class="wrap top-inner">
       <a href="#top" class="top-logo"><img src="img/ferris-lake-logo-green.svg" alt="Ferris Lake Transport" width="200" height="49"></a>
       <nav class="top-nav" aria-label="Sections">
+        <a href="#quote">Get a quote</a>
         <a href="#services">Services</a>
         <a href="#area">Service area</a>
         <a href="#how">How it works</a>
-        <a href="#quote">Get a quote</a>
       </nav>
       <a class="top-phone" href="tel:+19144629633"><small>Call</small> (914) 462-9633</a>
     </div>
@@ -261,6 +261,72 @@
       </div>
     </section>
 
+    <!-- QUOTE: price tool, or contact by phone or email -->
+    <section class="band quote" id="quote">
+      <div class="wrap quote-inner">
+        <div>
+          <h2>Get a quote</h2>
+          <p class="quote-sub">See a price here, or call, text or email.</p>
+          <div class="contact">
+            <a class="contact-btn" href="tel:+19144629633">
+              <small>Call</small>
+              <span>(914) 462-9633</span>
+            </a>
+            <a class="contact-btn contact-btn--light" href="sms:+19144629633">
+              <small>Text</small>
+              <span>(914) 462-9633</span>
+            </a>
+            <a class="contact-btn contact-btn--light" href="mailto:ruby@ferrislaketransport.com?subject=Quote%20request&amp;body=Hi%20Ruby%2C%20I%27d%20like%20a%20quote.%0D%0A%0D%0AName%3A%0D%0APhone%3A%0D%0APickup%20ZIP%3A%0D%0ADelivery%20ZIP%3A%0D%0AVehicle%20%28year%2C%20make%2C%20model%29%3A%0D%0ADoes%20it%20run%3F%3A%0D%0APickup%20date%3A%0D%0A">
+              <small>Email</small>
+              <span>ruby@<wbr>ferrislaketransport.com</span>
+            </a>
+          </div>
+          <p class="hours"><b>Hours</b> Monday to Saturday, 9 am to 9 pm</p>
+        </div>
+
+        <div class="bol" id="price">
+          <div class="bol-head"><span>Price your trip</span></div>
+          <ul class="bol-list" id="quote-list">
+            <li>Pickup ZIP</li>
+            <li>Delivery ZIP</li>
+            <li>Vehicle year, make and model</li>
+            <li>Running or not running</li>
+            <li>Pickup date</li>
+          </ul>
+          <!-- Shown by quote.js in place of the list above. Works out a price and builds a ready-to-send text or email; nothing is submitted from this page. -->
+          <form class="bol-form" id="quote-form" hidden>
+            <div class="bol-two">
+              <label>Pickup ZIP <input name="pickup" inputmode="numeric" autocomplete="off" maxlength="5"></label>
+              <label>Delivery ZIP <input name="delivery" inputmode="numeric" autocomplete="off" maxlength="5"></label>
+            </div>
+            <label>Vehicle year, make and model <input name="vehicle" autocomplete="off" maxlength="80"></label>
+            <label>Size
+              <select name="size">
+                <option value="regular">Car, small or midsize SUV</option>
+                <option value="large">Full-size pickup, large SUV or van</option>
+              </select>
+            </label>
+            <label>Does it run?
+              <select name="runs">
+                <option value="">Choose one</option>
+                <option value="yes">Runs and drives</option>
+                <option value="no">Doesn’t run, but rolls and steers</option>
+                <option value="stuck">No keys or wheels won’t turn</option>
+              </select>
+            </label>
+            <label>Pickup date <input name="date" type="date"></label>
+            <label class="bol-check"><input name="auction" type="checkbox"> Picking up from an auction</label>
+            <p class="bol-price" id="quote-price" role="status"></p>
+            <div class="bol-send">
+              <a class="btn" id="send-text" href="sms:+19144629633">Text it</a>
+              <a class="btn btn--light" id="send-email" href="mailto:ruby@ferrislaketransport.com?subject=Quote%20request">Email it</a>
+            </div>
+            <p class="bol-note">This is an estimate for one vehicle, not a booking. We confirm the final price before pickup. The buttons open your texting or email app with these details filled in.</p>
+          </form>
+        </div>
+      </div>
+    </section>
+
     <!-- SERVICES -->
     <section class="band services" id="services">
       <div class="wrap split">
@@ -357,72 +423,6 @@
         <div>
           <p>Ferris Lake Transport is based in New York State. Call or text Monday to Saturday, 9 am to 9 pm.</p>
           <p class="sign">Ruby &ldquo;Alex&rdquo; Vataj, Owner/Operator</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- QUOTE: price tool, or contact by phone or email -->
-    <section class="band quote" id="quote">
-      <div class="wrap quote-inner">
-        <div>
-          <h2>Get a quote</h2>
-          <p class="quote-sub">See a price here, or call, text or email.</p>
-          <div class="contact">
-            <a class="contact-btn" href="tel:+19144629633">
-              <small>Call</small>
-              <span>(914) 462-9633</span>
-            </a>
-            <a class="contact-btn contact-btn--light" href="sms:+19144629633">
-              <small>Text</small>
-              <span>(914) 462-9633</span>
-            </a>
-            <a class="contact-btn contact-btn--light" href="mailto:ruby@ferrislaketransport.com?subject=Quote%20request&amp;body=Hi%20Ruby%2C%20I%27d%20like%20a%20quote.%0D%0A%0D%0AName%3A%0D%0APhone%3A%0D%0APickup%20ZIP%3A%0D%0ADelivery%20ZIP%3A%0D%0AVehicle%20%28year%2C%20make%2C%20model%29%3A%0D%0ADoes%20it%20run%3F%3A%0D%0APickup%20date%3A%0D%0A">
-              <small>Email</small>
-              <span>ruby@<wbr>ferrislaketransport.com</span>
-            </a>
-          </div>
-          <p class="hours"><b>Hours</b> Monday to Saturday, 9 am to 9 pm</p>
-        </div>
-
-        <div class="bol" id="price">
-          <div class="bol-head"><span>Price your trip</span></div>
-          <ul class="bol-list" id="quote-list">
-            <li>Pickup ZIP</li>
-            <li>Delivery ZIP</li>
-            <li>Vehicle year, make and model</li>
-            <li>Running or not running</li>
-            <li>Pickup date</li>
-          </ul>
-          <!-- Shown by quote.js in place of the list above. Works out a price and builds a ready-to-send text or email; nothing is submitted from this page. -->
-          <form class="bol-form" id="quote-form" hidden>
-            <div class="bol-two">
-              <label>Pickup ZIP <input name="pickup" inputmode="numeric" autocomplete="off" maxlength="5"></label>
-              <label>Delivery ZIP <input name="delivery" inputmode="numeric" autocomplete="off" maxlength="5"></label>
-            </div>
-            <label>Vehicle year, make and model <input name="vehicle" autocomplete="off" maxlength="80"></label>
-            <label>Size
-              <select name="size">
-                <option value="regular">Car, small or midsize SUV</option>
-                <option value="large">Full-size pickup, large SUV or van</option>
-              </select>
-            </label>
-            <label>Does it run?
-              <select name="runs">
-                <option value="">Choose one</option>
-                <option value="yes">Runs and drives</option>
-                <option value="no">Doesn’t run, but rolls and steers</option>
-                <option value="stuck">No keys or wheels won’t turn</option>
-              </select>
-            </label>
-            <label>Pickup date <input name="date" type="date"></label>
-            <label class="bol-check"><input name="auction" type="checkbox"> Picking up from an auction</label>
-            <p class="bol-price" id="quote-price" role="status"></p>
-            <div class="bol-send">
-              <a class="btn" id="send-text" href="sms:+19144629633">Text it</a>
-              <a class="btn btn--light" id="send-email" href="mailto:ruby@ferrislaketransport.com?subject=Quote%20request">Email it</a>
-            </div>
-            <p class="bol-note">This is an estimate for one vehicle, not a booking. We confirm the final price before pickup. The buttons open your texting or email app with these details filled in.</p>
-          </form>
         </div>
       </div>
     </section>
