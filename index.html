@@ -139,6 +139,7 @@
         <a href="#services">Services</a>
         <a href="#area">Service area</a>
         <a href="#how">How it works</a>
+        <a href="#contact">Contact</a>
       </nav>
       <a class="top-phone" href="tel:+19144629633"><small>Call</small> (914) 462-9633</a>
     </div>
@@ -148,11 +149,56 @@
     <!-- HERO -->
     <section class="hero" id="top">
       <div class="wrap hero-inner">
-        <h1>Car transport based in <span class="hl">New York State</span></h1>
-        <p class="hero-sub">Open carrier, door-to-door vehicle transport across the Hudson Valley, New York and the Northeast.</p>
-        <div class="hero-cta">
-          <a class="btn" href="#price">Get a price</a>
-          <span class="hero-call">or call <a href="tel:+19144629633">(914) 462-9633</a> or <a href="sms:+19144629633">send a text</a></span>
+        <div class="hero-text">
+          <p class="eyebrow">Open car transport, owner-operated</p>
+          <h1>Car transport based in <span class="hl">New York State</span></h1>
+          <p class="hero-sub">Open carrier, door-to-door vehicle transport across the Hudson Valley, New York and the Northeast.</p>
+          <p class="hero-call">Call <a href="tel:+19144629633">(914) 462-9633</a> or <a href="sms:+19144629633">send a text</a></p>
+        </div>
+
+        <!-- QUOTE: works out a price and builds a ready-to-send text or email in quote.js; nothing is submitted from this page. -->
+        <div class="qcard" id="quote">
+          <div class="qcard-head">
+            <h2>Get your free quote</h2>
+            <p>See your price right here. No sign-up.</p>
+          </div>
+          <div class="qcard-list" id="quote-list">
+            <p>Call or text <a href="tel:+19144629633">(914) 462-9633</a> with:</p>
+            <ul>
+              <li>Pickup and delivery ZIP or town</li>
+              <li>Vehicle year, make and model</li>
+              <li>Running vehicles only for now</li>
+              <li>Pickup date</li>
+            </ul>
+          </div>
+          <form class="qform" id="quote-form" hidden>
+            <div class="qrow">
+              <div class="fld"><label for="q-from">Pickup</label><input id="q-from" name="pickup" placeholder="ZIP or town" autocomplete="off" maxlength="60" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="q-from-list"><ul class="qlist" id="q-from-list" role="listbox" aria-label="Pickup towns" hidden></ul></div>
+              <div class="fld"><label for="q-to">Delivery</label><input id="q-to" name="delivery" placeholder="ZIP or town" autocomplete="off" maxlength="60" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="q-to-list"><ul class="qlist" id="q-to-list" role="listbox" aria-label="Delivery towns" hidden></ul></div>
+            </div>
+            <div class="qrow qrow--car">
+              <div class="fld"><label for="q-year">Year</label><select id="q-year" name="year"><option value="">Select</option></select></div>
+              <div class="fld"><label for="q-make">Make</label><input id="q-make" name="make" placeholder="Honda" autocomplete="off" maxlength="30" list="q-makes"><datalist id="q-makes"></datalist></div>
+              <div class="fld"><label for="q-model">Model</label><input id="q-model" name="model" placeholder="Civic" autocomplete="off" maxlength="40"></div>
+            </div>
+            <fieldset class="qset">
+              <legend>Condition</legend>
+              <label><input type="radio" name="runs" value="yes" checked> Runs</label>
+              <label><input type="radio" name="runs" value="no"> Doesn’t run</label>
+            </fieldset>
+            <fieldset class="qset">
+              <legend>Check if it applies</legend>
+              <label><input type="checkbox" name="large"> Full-size pickup, large SUV or van</label>
+              <label><input type="checkbox" name="auction"> Auction pickup</label>
+            </fieldset>
+            <div class="fld"><label for="q-date">Pickup date (optional)</label><input id="q-date" name="date" type="date"></div>
+            <p class="qprice" id="quote-price" role="status"></p>
+            <div class="qsend">
+              <a class="btn" id="send-text" href="sms:+19144629633">Text this quote</a>
+              <a class="btn btn--light" id="send-email" href="mailto:ruby@ferrislaketransport.com?subject=Quote%20request">Email it</a>
+            </div>
+            <p class="qnote">Estimate for one vehicle, not a booking. We confirm the final price before pickup.</p>
+          </form>
         </div>
       </div>
 
@@ -261,89 +307,25 @@
       </div>
     </section>
 
-    <!-- QUOTE: price tool, or contact by phone or email -->
-    <section class="band quote" id="quote">
-      <div class="wrap quote-inner">
-        <div>
-          <h2>Get a quote</h2>
-          <p class="quote-sub">See a price here, or call, text or email.</p>
-          <div class="contact">
-            <a class="contact-btn" href="tel:+19144629633">
-              <small>Call</small>
-              <span>(914) 462-9633</span>
-            </a>
-            <a class="contact-btn contact-btn--light" href="sms:+19144629633">
-              <small>Text</small>
-              <span>(914) 462-9633</span>
-            </a>
-            <a class="contact-btn contact-btn--light" href="mailto:ruby@ferrislaketransport.com?subject=Quote%20request&amp;body=Hi%20Ruby%2C%20I%27d%20like%20a%20quote.%0D%0A%0D%0AName%3A%0D%0APhone%3A%0D%0APickup%20ZIP%3A%0D%0ADelivery%20ZIP%3A%0D%0AVehicle%20%28year%2C%20make%2C%20model%29%3A%0D%0ADoes%20it%20run%3F%3A%0D%0APickup%20date%3A%0D%0A">
-              <small>Email</small>
-              <span>ruby@<wbr>ferrislaketransport.com</span>
-            </a>
-          </div>
-          <p class="hours"><b>Hours</b> Monday to Saturday, 9 am to 9 pm</p>
-        </div>
-
-        <div class="bol" id="price">
-          <div class="bol-head"><span>Price your trip</span></div>
-          <ul class="bol-list" id="quote-list">
-            <li>Pickup ZIP</li>
-            <li>Delivery ZIP</li>
-            <li>Vehicle year, make and model</li>
-            <li>Running or not running</li>
-            <li>Pickup date</li>
-          </ul>
-          <!-- Shown by quote.js in place of the list above. Works out a price and builds a ready-to-send text or email; nothing is submitted from this page. -->
-          <form class="bol-form" id="quote-form" hidden>
-            <div class="bol-two">
-              <label>Pickup ZIP <input name="pickup" inputmode="numeric" autocomplete="off" maxlength="5"></label>
-              <label>Delivery ZIP <input name="delivery" inputmode="numeric" autocomplete="off" maxlength="5"></label>
-            </div>
-            <label>Vehicle year, make and model <input name="vehicle" autocomplete="off" maxlength="80"></label>
-            <label>Size
-              <select name="size">
-                <option value="regular">Car, small or midsize SUV</option>
-                <option value="large">Full-size pickup, large SUV or van</option>
-              </select>
-            </label>
-            <label>Does it run?
-              <select name="runs">
-                <option value="">Choose one</option>
-                <option value="yes">Runs and drives</option>
-                <option value="no">Doesn’t run, but rolls and steers</option>
-                <option value="stuck">No keys or wheels won’t turn</option>
-              </select>
-            </label>
-            <label>Pickup date <input name="date" type="date"></label>
-            <label class="bol-check"><input name="auction" type="checkbox"> Picking up from an auction</label>
-            <p class="bol-price" id="quote-price" role="status"></p>
-            <div class="bol-send">
-              <a class="btn" id="send-text" href="sms:+19144629633">Text it</a>
-              <a class="btn btn--light" id="send-email" href="mailto:ruby@ferrislaketransport.com?subject=Quote%20request">Email it</a>
-            </div>
-            <p class="bol-note">This is an estimate for one vehicle, not a booking. We confirm the final price before pickup. The buttons open your texting or email app with these details filled in.</p>
-          </form>
-        </div>
-      </div>
-    </section>
-
     <!-- SERVICES -->
     <section class="band services" id="services">
-      <div class="wrap split">
-        <h2>Services</h2>
-        <div>
-          <ul class="haul-list">
-            <li>
-              <strong>Personal vehicles</strong>
-              <span>Door-to-door transport for moves, out-of-state purchases and vehicles going to family.</span>
-            </li>
-            <li>
-              <strong>Dealers and auctions</strong>
-              <span>Dealer trades and auction pickups, delivered to your lot or directly to the buyer.</span>
-            </li>
-          </ul>
-          <p class="soon">Open carrier only for now. Enclosed trailer coming soon.</p>
-        </div>
+      <div class="wrap">
+        <h2>What are you moving?</h2>
+        <ul class="haul-list">
+          <li>
+            <strong>Personal vehicles</strong>
+            <span>Door-to-door transport for moves, out-of-state purchases and vehicles going to family.</span>
+          </li>
+          <li>
+            <strong>Auction pickups</strong>
+            <span>Bought a running car at Copart or another auction yard? We pick it up and deliver it.</span>
+          </li>
+          <li>
+            <strong>Dealer trades</strong>
+            <span>Trades and store transfers, delivered to your lot or directly to the buyer.</span>
+          </li>
+        </ul>
+        <p class="soon">Running vehicles and open carrier only for now. Enclosed trailer coming soon.</p>
       </div>
     </section>
 
@@ -397,9 +379,9 @@
       <div class="wrap">
         <h2>How it works</h2>
         <ol class="how-list">
-          <li>Enter both ZIP codes and your vehicle to <a href="#price">see a price</a>, or call, text or email.</li>
-          <li>We confirm the price and a pickup date with you. Then you’re on the schedule.</li>
-          <li>Your vehicle is picked up and delivered, with updates along the way.</li>
+          <li><strong>Get your price</strong> Enter your pickup, delivery and vehicle to <a href="#quote">see a price</a>, or call, text or email.</li>
+          <li><strong>Set the date</strong> We confirm the price and a pickup date with you. Then you’re on the schedule.</li>
+          <li><strong>Get it delivered</strong> Your vehicle is picked up and delivered, with updates along the way.</li>
         </ol>
       </div>
     </section>
@@ -424,6 +406,28 @@
           <p>Ferris Lake Transport is based in New York State. Call or text Monday to Saturday, 9 am to 9 pm.</p>
           <p class="sign">Ruby &ldquo;Alex&rdquo; Vataj, Owner/Operator</p>
         </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="band contact-band" id="contact">
+      <div class="wrap">
+        <h2>Call, text or email</h2>
+        <div class="contact">
+          <a class="contact-btn" href="tel:+19144629633">
+            <small>Call</small>
+            <span>(914) 462-9633</span>
+          </a>
+          <a class="contact-btn contact-btn--light" href="sms:+19144629633">
+            <small>Text</small>
+            <span>(914) 462-9633</span>
+          </a>
+          <a class="contact-btn contact-btn--light" href="mailto:ruby@ferrislaketransport.com?subject=Quote%20request&amp;body=Hi%20Ruby%2C%20I%27d%20like%20a%20quote.%0D%0A%0D%0AName%3A%0D%0APhone%3A%0D%0APickup%20ZIP%3A%0D%0ADelivery%20ZIP%3A%0D%0AVehicle%20%28year%2C%20make%2C%20model%29%3A%0D%0ADoes%20it%20run%3F%3A%0D%0APickup%20date%3A%0D%0A">
+            <small>Email</small>
+            <span>ruby@<wbr>ferrislaketransport.com</span>
+          </a>
+        </div>
+        <p class="hours"><b>Hours</b> Monday to Saturday, 9 am to 9 pm</p>
       </div>
     </section>
   </main>

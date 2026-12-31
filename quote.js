@@ -7,8 +7,8 @@ var Quote = (function () {
     loaded: 1.60,    // per mile, pickup to delivery
     empty: 1.42,     // per mile, to the pickup and back home
     large: 50,       // full-size pickup, large SUV or van
-    dead: 75,        // does not run
-    stuck: 100,      // no keys or wheels that will not turn
+    dead: 75,        // does not run (not offered yet, the form turns these away)
+    stuck: 100,      // no keys or wheels that will not turn (not offered yet)
     rush: 50,        // same day or holiday
     auction: 25,     // waiting at an auction yard
     overnight: 160,  // too far to drive there and back in a day
@@ -136,7 +136,9 @@ if (typeof document !== "undefined") (function () {
   var out = document.getElementById("quote-price");
   var text = document.getElementById("send-text");
   var email = document.getElementById("send-email");
-  var zips = null, loading = null, failed = false;
+  var zips = null, towns = null, loading = null, failed = false;
+  var MAKES = "Acura,Audi,BMW,Buick,Cadillac,Chevrolet,Chrysler,Dodge,Fiat,Ford,Genesis,GMC,Honda,Hyundai,Infiniti,Jaguar,Jeep,Kia,Land Rover,Lexus,Lincoln,Mazda,Mercedes-Benz,Mercury,Mini,Mitsubishi,Nissan,Pontiac,Porsche,Ram,Saab,Saturn,Subaru,Tesla,Toyota,Volkswagen,Volvo".split(",");
+  var ALIAS = { "manhattan": "new york", "new york city": "new york", "nyc": "new york", "queens": "jamaica" };
 
   function load() {
     if (loading) return;
@@ -144,55 +146,135 @@ if (typeof document !== "undefined") (function () {
     loading = fetch("zips.json").then(function (r) {
       if (!r.ok) throw new Error(r.status);
       return r.json();
-    }).then(function (z) { zips = z; update(); }).catch(function () { loading = null; failed = true; update(); });
+    }).then(function (z) { index(z); zips = z; update(); }).catch(function () { loading = null; failed = true; update(); });
   }
+  // Each town is priced from its most central ZIP
+  function index(z) {
+    var by = {};
+    Object.keys(z).forEach(function (zip) {
+      var key = z[zip][2].toLowerCase();
+      (by[key] = by[key] || { name: z[zip][2], zips: [] }).zips.push(zip);
+    });
+    Object.keys(by).forEach(function (key) {
+      var t = by[key], la = 0, lo = 0, best = Infinity;
+      t.zips.forEach(function (zip) { la += z[zip][0] / t.zips.length; lo += z[zip][1] / t.zips.length; });
+      t.zips.forEach(function (zip) {
+        var d = Math.pow(z[zip][0] - la, 2) + Math.pow((z[zip][1] - lo) * 0.74, 2);
+        if (d < best) { best = d; t.zip = zip; }
+      });
+    });
+    towns = by;
+  }
+  function townKey(value) {
+    var key = value.trim().toLowerCase().replace(/\s*,?\s+(ny|new york)$|,\s*(ny|new york)?$/, "").replace(/\s+/g, " ").replace(/^(mt|st)\.? /, function (m, w) { return w === "mt" ? "mount " : "saint "; });
+    return ALIAS[key] || key;
+  }
+  function find(value) { // ZIP or town name to a place
+    var zip = /\b\d{5}\b/.exec(value);
+    if (zip) return Quote.place(zips, zip[0]);
+    var t = towns.hasOwnProperty(townKey(value)) && towns[townKey(value)];
+    return t ? Quote.place(zips, t.zip) : null;
+  }
+  function matches(value) {
+    var v = value.trim();
+    if (!zips || v.length < 2) return [];
+    if (/^\d+$/.test(v)) {
+      return v.length < 3 || v.length > 4 ? [] : Object.keys(zips).filter(function (z) { return z.indexOf(v) === 0; }).sort().slice(0, 6)
+        .map(function (z) { return z + " " + zips[z][2]; });
+    }
+    var key = townKey(v);
+    return Object.keys(towns).filter(function (k) { return k.indexOf(key) === 0; }).sort(function (a, b) {
+      return (b === key) - (a === key) || towns[b].zips.length - towns[a].zips.length || (a < b ? -1 : 1);
+    }).slice(0, 6).map(function (k) { return towns[k].name + ", NY"; });
+  }
+
+  // Town suggestions under the pickup and delivery boxes
+  function suggest(input) {
+    var box = document.getElementById(input.getAttribute("aria-controls")), hits = [], at = -1;
+    function draw() {
+      box.textContent = "";
+      hits.forEach(function (name, i) {
+        var li = document.createElement("li");
+        li.id = box.id + i;
+        li.setAttribute("role", "option");
+        li.setAttribute("aria-selected", i === at);
+        li.textContent = name;
+        li.addEventListener("click", function () { pick(i); });
+        box.appendChild(li);
+      });
+      box.hidden = !hits.length;
+      input.setAttribute("aria-expanded", !!hits.length);
+      if (at >= 0) input.setAttribute("aria-activedescendant", box.id + at);
+      else input.removeAttribute("aria-activedescendant");
+    }
+    function close() { hits = []; at = -1; draw(); }
+    function pick(i) { input.value = hits[i]; close(); update(); }
+    input.addEventListener("input", function () { hits = matches(input.value); at = -1; draw(); });
+    input.addEventListener("blur", close);
+    box.addEventListener("pointerdown", function (e) { e.preventDefault(); });
+    box.addEventListener("mousedown", function (e) { e.preventDefault(); });
+    input.addEventListener("keydown", function (e) {
+      if (!hits.length) return;
+      if (e.key === "ArrowDown") at = (at + 1) % hits.length;
+      else if (e.key === "ArrowUp") at = at <= 0 ? hits.length - 1 : at - 1;
+      else if (e.key === "Enter") { e.preventDefault(); pick(Math.max(at, 0)); return; }
+      else if (e.key === "Escape") { close(); return; }
+      else return;
+      e.preventDefault();
+      draw();
+    });
+  }
+
   function show(big, small, more) {
     if (out.textContent === big + small + more) return;
     out.textContent = "";
-    [["strong", big], ["span", small], ["span", more]].forEach(function (part) {
+    [["strong", big], ["span", small], ["span", more, "flex"]].forEach(function (part) {
       if (!part[1]) return;
       var el = document.createElement(part[0]);
       el.textContent = part[1];
-      if (part[1] === more) el.className = "bol-flex";
+      if (part[2]) el.className = part[2];
       out.appendChild(el);
     });
   }
   function dollars(n) { return "$" + n.toLocaleString("en-US"); }
+  function nice(day) {
+    return new Date(day + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric" });
+  }
+  function vehicle() {
+    return [f.year.value, f.make.value.trim(), f.model.value.trim()].filter(Boolean).join(" ");
+  }
 
   function result() {
-    var a = f.pickup.value.trim().slice(0, 5), b = f.delivery.value.trim().slice(0, 5);
-    if (!/^\d{5}$/.test(a) || !/^\d{5}$/.test(b)) return ["Your price", "Enter both ZIP codes to see it."];
-    if (failed) return ["Call or text for a price", "The price tool didn’t load. Your details are still filled in below."];
+    var a = f.pickup.value.trim(), b = f.delivery.value.trim();
+    if (!a || !b) return ["Your price", "Enter pickup and delivery to see it."];
+    if (f.runs.value !== "yes") return ["Running vehicles only for now", "We can’t take cars that don’t run yet."];
+    if (failed) return ["Call or text for a price", "The price tool didn’t load. You can still send your details below."];
     if (!zips) return ["Working it out", "One moment."];
-    var from = Quote.place(zips, a), to = Quote.place(zips, b);
-    if (!from || !to) return ["Call or text us", (from ? b : a) + " isn’t a New York ZIP we know. Prices here are for trips inside New York State."];
-    if (!f.runs.value) return ["Almost there", "Tell us if the vehicle runs."];
+    var from = find(a), to = find(b);
+    if (!from || !to) return ["Pick a New York town or ZIP", "We don’t know “" + (from ? b : a) + "” yet. Going outside New York? Call or text us."];
     var today = Quote.iso(new Date()), day = f.date.value, d = day ? new Date(day + "T12:00:00") : null;
     if (d && day < f.date.min) return ["Pick a later date", "The first pickup date is " + nice(f.date.min) + "."];
     if (d && d.getDay() === 0) return ["Pick another day", "We’re closed Sundays."];
     var rush = !!d && (day === today || Quote.holiday(d));
     var q = Quote.price({
-      from: from, to: to, vehicle: f.vehicle.value, large: f.size.value === "large",
+      from: from, to: to, vehicle: vehicle(), large: f.large.checked,
       runs: f.runs.value, rush: rush, auction: f.auction.checked
     });
     if (q.call) return ["Call or text for a price", q.call === "place" ? "This one needs a quick look at the route first." : "This one needs a quick look at the vehicle first."];
     var trip = from.town + " to " + to.town + ", about " + q.miles + (q.miles === 1 ? " mile" : " miles");
-    return [dollars(q.price), trip + ". Tolls included" + (rush ? ", with $50 for a same-day or holiday pickup." : "."), q, trip];
-  }
-  function nice(day) {
-    return new Date(day + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric" });
+    return [dollars(q.price), trip + ". Tolls included" + (rush ? ", with $50 for a same-day or holiday pickup." : "."), q];
   }
 
   function update() {
-    var r = result();
-    var flex = r[2] ? r[2].flex : 0;
-    show(r[0], r[1], flex ? "Flexible on the date? From " + dollars(flex) + " when we’re already headed that way. Ask us and we’ll tell you if a trip is coming up." : "");
+    var r = result(), flex = r[2] ? r[2].flex : 0;
+    show(r[0], r[1], flex ? "Flexible on the date? From " + dollars(flex) + " when we’re already headed that way." : "");
     out.classList.toggle("has-price", !!r[2]);
+    var runs = form.querySelector("[name=runs]:checked");
     var lines = ["Hi Ruby, I'd like a quote.",
-      "Pickup ZIP: " + f.pickup.value.trim(),
-      "Delivery ZIP: " + f.delivery.value.trim(),
-      "Vehicle: " + f.vehicle.value.trim() + (f.size.value === "large" ? " (large)" : ""),
-      "Condition: " + (f.runs.value ? f.runs.options[f.runs.selectedIndex].text : ""),
+      "Pickup: " + f.pickup.value.trim(),
+      "Delivery: " + f.delivery.value.trim(),
+      "Vehicle: " + vehicle() + (f.large.checked ? " (large)" : ""),
+      "Condition: " + runs.parentNode.textContent.trim(),
       "Pickup date: " + (f.date.value ? nice(f.date.value) : "")];
     if (f.auction.checked) lines.push("Picking up from an auction");
     if (r[2]) lines.push("Website estimate: " + r[0]);
@@ -203,8 +285,16 @@ if (typeof document !== "undefined") (function () {
     email.href = "mailto:ruby@ferrislaketransport.com?subject=" + encodeURIComponent("Quote request") + "&body=" + body;
   }
 
-  var today = Quote.iso(new Date());
+  var now = new Date(), today = Quote.iso(now);
+  for (var y = now.getFullYear() + 1; y >= 1950; y--) f.year.appendChild(new Option(y, y));
+  MAKES.forEach(function (m) {
+    var o = document.createElement("option");
+    o.value = m;
+    document.getElementById("q-makes").appendChild(o);
+  });
   f.date.min = today > Quote.OPENS ? today : Quote.OPENS;
+  suggest(f.pickup);
+  suggest(f.delivery);
   form.addEventListener("focusin", load);
   form.addEventListener("input", function () { load(); update(); });
   form.addEventListener("change", update);
