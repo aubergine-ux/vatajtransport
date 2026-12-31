@@ -137,8 +137,9 @@
       <nav class="top-nav" aria-label="Sections">
         <a href="#quote">Get a quote</a>
         <a href="#services">Services</a>
-        <a href="#area">Service area</a>
         <a href="#how">How it works</a>
+        <a href="#area">Service area</a>
+        <a href="#questions">Questions</a>
         <a href="#contact">Contact</a>
       </nav>
       <a class="top-phone" href="tel:+19144629633"><small>Call</small> (914) 462-9633</a>
@@ -178,8 +179,14 @@
             </div>
             <div class="qrow qrow--car">
               <div class="fld"><label for="q-year">Year</label><select id="q-year" name="year"><option value="">Select</option></select></div>
-              <div class="fld"><label for="q-make">Make</label><input id="q-make" name="make" placeholder="Honda" autocomplete="off" maxlength="30" list="q-makes"><datalist id="q-makes"></datalist></div>
-              <div class="fld"><label for="q-model">Model</label><input id="q-model" name="model" placeholder="Civic" autocomplete="off" maxlength="40"></div>
+              <div class="fld"><label for="q-make">Make</label><select id="q-make" name="make"><option value="">Select</option></select></div>
+              <div class="fld"><label for="q-model">Model</label><select id="q-model" name="model" disabled><option value="">Pick a make first</option></select></div>
+            </div>
+            <div class="fld" id="q-other-box" hidden><label for="q-other">Type the vehicle</label><input id="q-other" name="other" placeholder="Make and model" autocomplete="off" maxlength="60"></div>
+            <div class="qrow qrow--truck" id="q-truck" hidden>
+              <div class="fld"><label for="q-cab">Cab</label><select id="q-cab" name="cab"><option value="">Select</option><option>Regular cab</option><option>Extended cab</option><option>Crew cab</option></select></div>
+              <div class="fld"><label for="q-bed">Bed</label><select id="q-bed" name="bed"><option value="">Select</option><option value="short bed">Short, under 6 ft</option><option value="standard bed">Standard, 6 to 7 ft</option><option value="long bed">Long, 8 ft</option></select></div>
+              <div class="fld"><label for="q-dually">Dually?</label><select id="q-dually" name="dually"><option value="">No</option><option value="dually">Yes, 4 rear wheels</option></select></div>
             </div>
             <fieldset class="qset">
               <legend>Condition</legend>
@@ -188,7 +195,7 @@
             </fieldset>
             <fieldset class="qset">
               <legend>Check if it applies</legend>
-              <label><input type="checkbox" name="large"> Full-size pickup, large SUV or van</label>
+              <label id="q-large-box"><input type="checkbox" name="large"> Full-size pickup, large SUV or van</label>
               <label><input type="checkbox" name="auction"> Auction pickup</label>
             </fieldset>
             <div class="fld"><label for="q-date">Pickup date (optional)</label><input id="q-date" name="date" type="date"></div>
@@ -299,10 +306,10 @@
       <!-- Quick facts, sits on the same green as the road -->
       <div class="facts">
         <dl class="wrap facts-inner">
-          <div><dt>Trailer</dt><dd>Open carrier</dd></div>
-          <div><dt>Service</dt><dd>Door to door</dd></div>
-          <div><dt>Area</dt><dd>New York and the Northeast</dd></div>
-          <div><dt>Hours</dt><dd>Mon–Sat, 9 am – 9 pm</dd></div>
+          <div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 16V6h12v10M14 9h4l4 4v3h-2M9 16h6M2 16h1"/><circle cx="6" cy="17" r="2.5"/><circle cx="17.5" cy="17" r="2.5"/></svg><dt>Trailer</dt><dd>Open carrier</dd></div>
+          <div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 11 12 4l9 7M5.500 9.500V20h13V9.500M10 20v-6h4v6"/></svg><dt>Service</dt><dd>Door to door</dd></div>
+          <div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.800 12 21 12 21Z"/><circle cx="12" cy="9.500" r="2.500"/></svg><dt>Area</dt><dd>New York and the Northeast</dd></div>
+          <div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/></svg><dt>Hours</dt><dd>Mon–Sat, 9 am – 9 pm</dd></div>
         </dl>
       </div>
     </section>
@@ -310,101 +317,137 @@
     <!-- SERVICES -->
     <section class="band services" id="services">
       <div class="wrap">
+        <p class="eyebrow">Services</p>
         <h2>What are you moving?</h2>
-        <ul class="haul-list">
+        <ul class="cards">
           <li>
-            <strong>Personal vehicles</strong>
-            <span>Door-to-door transport for moves, out-of-state purchases and vehicles going to family.</span>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 16v-4l2-1 2-4.500h9l3 4.500 2 1v4h-2M8.500 16h7M3 16h1.500M5.500 11h13"/><circle cx="6.500" cy="16.500" r="2"/><circle cx="17.500" cy="16.500" r="2"/></svg>
+            <small>Private owners</small>
+            <h3>Personal vehicles</h3>
+            <p>Door-to-door transport for moves, out-of-state purchases and vehicles going to family.</p>
+            <a href="#quote">Get a price</a>
           </li>
           <li>
-            <strong>Auction pickups</strong>
-            <span>Bought a running car at Copart or another auction yard? We pick it up and deliver it.</span>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m13 4 6 6M10.500 6.500l6 6M12 5l-3 3 6 6 3-3M11.500 11 4 18.500M12 20h9"/></svg>
+            <small>Auction buyers</small>
+            <h3>Auction pickups</h3>
+            <p>Bought a running car at Copart or another auction yard? We pick it up and deliver it.</p>
+            <a href="#quote">Get a price</a>
           </li>
           <li>
-            <strong>Dealer trades</strong>
-            <span>Trades and store transfers, delivered to your lot or directly to the buyer.</span>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>
+            <small>Dealerships</small>
+            <h3>Dealer trades</h3>
+            <p>Trades and store transfers, delivered to your lot or directly to the buyer.</p>
+            <a href="#quote">Get a price</a>
           </li>
         </ul>
         <p class="soon">Running vehicles and open carrier only for now. Enclosed trailer coming soon.</p>
       </div>
     </section>
 
-    <!-- SERVICE AREA -->
-    <section class="band area" id="area">
-      <div class="wrap split">
-        <h2>Service area</h2>
-        <div>
-          <h3 class="area-label">Counties</h3>
-          <ul class="areas">
-            <li>Putnam County</li>
-            <li>Westchester County</li>
-            <li>Dutchess County</li>
-            <li>Orange County</li>
-            <li>Rockland County</li>
-            <li>Ulster County</li>
-            <li>Sullivan County</li>
-            <li>Columbia County</li>
-            <li>Greene County</li>
-            <li>Albany County</li>
-            <li>Saratoga County</li>
-            <li class="more">+ 46 more counties</li>
-          </ul>
-          <h3 class="area-label">Regions</h3>
-          <ul class="areas">
-            <li>Hudson Valley</li>
-            <li>Catskills</li>
-            <li>Capital Region</li>
-            <li>Adirondacks</li>
-            <li>Central New York</li>
-            <li>Finger Lakes</li>
-            <li>Southern Tier</li>
-            <li>Western New York</li>
-          </ul>
-          <h3 class="area-label">Cities</h3>
-          <ul class="areas">
-            <li>Albany</li>
-            <li>Johnstown</li>
-            <li>Lake Placid</li>
-            <li>Buffalo</li>
-            <li>Binghamton</li>
-            <li>Lake George</li>
-          </ul>
-          <p class="area-note">We pick up and deliver across New York State. Other locations in the Northeast are available on request.</p>
-        </div>
-      </div>
-    </section>
-
     <!-- HOW IT WORKS -->
     <section class="band how" id="how">
-      <div class="wrap">
-        <h2>How it works</h2>
+      <div class="wrap how-inner">
+        <div>
+          <p class="eyebrow">How it works</p>
+          <h2>From your price to your driveway</h2>
+          <p class="how-lead">Three steps, and you deal with the same person the whole way.</p>
+          <a class="btn btn--gold" href="#quote">Get a price</a>
+        </div>
         <ol class="how-list">
-          <li><strong>Get your price</strong> Enter your pickup, delivery and vehicle to <a href="#quote">see a price</a>, or call, text or email.</li>
-          <li><strong>Set the date</strong> We confirm the price and a pickup date with you. Then you’re on the schedule.</li>
-          <li><strong>Get it delivered</strong> Your vehicle is picked up and delivered, with updates along the way.</li>
+          <li><h3>Get your price</h3><p>Enter your pickup, delivery and vehicle to see a price, or call, text or email.</p></li>
+          <li><h3>Set the date</h3><p>We confirm the price and a pickup date with you. Then you’re on the schedule.</p></li>
+          <li><h3>Get it delivered</h3><p>Your vehicle is picked up and delivered, with updates along the way.</p></li>
         </ol>
       </div>
     </section>
 
-    <!-- USDOT -->
-    <section class="band trust" id="trust">
+    <!-- SERVICE AREA -->
+    <section class="band area" id="area">
       <div class="wrap">
-        <div class="door">
-          <img src="img/ferris-lake-mark-green.svg" alt="" width="120" height="97">
-          <p class="door-line">Ferris Lake Transport LLC · USDOT 9018503</p>
+        <p class="eyebrow">Service area</p>
+        <h2>All across New York State</h2>
+        <div class="area-grid">
+          <div>
+            <h3 class="area-label">Counties</h3>
+            <ul class="areas">
+              <li>Putnam County</li>
+              <li>Westchester County</li>
+              <li>Dutchess County</li>
+              <li>Orange County</li>
+              <li>Rockland County</li>
+              <li>Ulster County</li>
+              <li>Sullivan County</li>
+              <li>Columbia County</li>
+              <li>Greene County</li>
+              <li>Albany County</li>
+              <li>Saratoga County</li>
+              <li>+ 46 more counties</li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="area-label">Regions</h3>
+            <ul class="areas">
+              <li>Hudson Valley</li>
+              <li>Catskills</li>
+              <li>Capital Region</li>
+              <li>Adirondacks</li>
+              <li>Central New York</li>
+              <li>Finger Lakes</li>
+              <li>Southern Tier</li>
+              <li>Western New York</li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="area-label">Cities</h3>
+            <ul class="areas">
+              <li>Albany</li>
+              <li>Johnstown</li>
+              <li>Lake Placid</li>
+              <li>Buffalo</li>
+              <li>Binghamton</li>
+              <li>Lake George</li>
+            </ul>
+          </div>
         </div>
-        <!-- When insurance details are ready, add after the first sentence: Insured through [INSURANCE CARRIER], [COVERAGE DETAILS]. -->
-        <p class="trust-text">Look us up on <a href="https://safer.fmcsa.dot.gov/CompanySnapshot.aspx" target="_blank" rel="noopener">FMCSA SAFER</a> with our USDOT number.</p>
+        <p class="area-note">Don’t see your town? We pick up and deliver across New York State. Other locations in the Northeast are available on request.</p>
       </div>
     </section>
 
-    <!-- ABOUT -->
+    <!-- ABOUT and USDOT -->
     <section class="band about" id="about">
-      <div class="wrap split">
-        <h2>About</h2>
+      <div class="wrap about-inner">
         <div>
-          <p>Ferris Lake Transport is based in New York State. Call or text Monday to Saturday, 9 am to 9 pm.</p>
-          <p class="sign">Ruby &ldquo;Alex&rdquo; Vataj, Owner/Operator</p>
+          <p class="eyebrow">About</p>
+          <h2>You deal with the owner</h2>
+          <p>Ferris Lake Transport is owner-operated and based in New York State. When you call or text, you reach the person who drives the truck.</p>
+          <p class="sign">Ruby &ldquo;Alex&rdquo; Vataj<small>Owner/Operator</small></p>
+        </div>
+        <div>
+          <div class="door">
+            <img src="img/ferris-lake-mark-green.svg" alt="" width="120" height="97">
+            <p class="door-line">Ferris Lake Transport LLC<br>USDOT 9018503</p>
+          </div>
+        <!-- When insurance details are ready, add after the first sentence: Insured through [INSURANCE CARRIER], [COVERAGE DETAILS]. -->
+          <p class="trust-text">Look us up on <a href="https://safer.fmcsa.dot.gov/CompanySnapshot.aspx" target="_blank" rel="noopener">FMCSA SAFER</a> with our USDOT number.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUESTIONS -->
+    <section class="band faq" id="questions">
+      <div class="wrap faq-inner">
+        <div>
+          <p class="eyebrow">Questions</p>
+          <h2>Good to know before you book</h2>
+        </div>
+        <div>
+          <details><summary>Is the online price final?</summary><p>It’s an estimate for one vehicle, with tolls included. We confirm the final price with you before pickup.</p></details>
+          <details><summary>Can I pay less if my date is flexible?</summary><p>On many upstate trips, yes. If we’re already headed that way, the price can drop a lot. The quote form shows the lower price when there is one.</p></details>
+          <details><summary>Do you take cars that don’t run?</summary><p>Not yet. The vehicle needs to run and drive for now.</p></details>
+          <details><summary>Can you move a pickup truck?</summary><p>Yes. Choose your truck in the quote form and tell us the cab and bed size. For duallys, call or text so we can check the exact truck first.</p></details>
+          <details><summary>Do you go outside New York?</summary><p>Online prices are for trips inside New York State. For other locations in the Northeast, call or text and ask.</p></details>
         </div>
       </div>
     </section>
@@ -412,7 +455,8 @@
     <!-- CONTACT -->
     <section class="band contact-band" id="contact">
       <div class="wrap">
-        <h2>Call, text or email</h2>
+        <p class="eyebrow">Contact</p>
+        <h2>Rather talk it through?</h2>
         <div class="contact">
           <a class="contact-btn" href="tel:+19144629633">
             <small>Call</small>
@@ -467,19 +511,29 @@
       <use href="#pine" x="1374" y="82" width="20" height="40"/>
     </svg>
     <div class="wrap foot-inner">
-      <img src="img/ferris-lake-logo-white.svg" alt="Ferris Lake Transport" width="200" height="49">
-      <a class="foot-phone" href="tel:+19144629633">(914) 462-9633</a>
-      <p>
-        <a href="mailto:ruby@ferrislaketransport.com">ruby@ferrislaketransport.com</a><br>
-        Mon–Sat, 9 am – 9 pm<br>
-        Based in New York State<br>
-        USDOT 9018503
-      </p>
+      <div>
+        <img src="img/ferris-lake-logo-white.svg" alt="Ferris Lake Transport" width="200" height="49">
+        <p>Open car transport, door to door.<br>Based in New York State.<br>USDOT 9018503</p>
+      </div>
+      <nav aria-label="Footer">
+        <h2>On this page</h2>
+        <a href="#quote">Get a quote</a>
+        <a href="#services">Services</a>
+        <a href="#how">How it works</a>
+        <a href="#area">Service area</a>
+        <a href="#questions">Questions</a>
+      </nav>
+      <div>
+        <h2>Contact</h2>
+        <a class="foot-phone" href="tel:+19144629633">(914) 462-9633</a>
+        <p><a href="mailto:ruby@ferrislaketransport.com">ruby@ferrislaketransport.com</a><br>Mon–Sat, 9 am – 9 pm</p>
+      </div>
     </div>
     <p class="wrap foot-legal">© <span id="year">2026</span> Ferris Lake Transport LLC<span id="views" hidden></span></p>
   </footer>
 
   <script src="main.js" defer></script>
+  <script src="cars.js" defer></script>
   <script src="quote.js" defer></script>
   <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "734346c1a98e472299c1a5e0b5b858b2"}'></script><!-- End Cloudflare Web Analytics -->
 </body>

@@ -88,17 +88,18 @@ var Quote = (function () {
   var LARGE = /\b(f-?[123]50|silverado|sierra|ram|tundra|titan|tahoe|suburban|yukon|escalade|expedition|excursion|sequoia|armada|navigator|qx80|gx ?460|lx ?5[67]0|land cruiser|hummer|cybertruck|sprinter|transit|express|savana|promaster|econoline|e-?[123]50)\b/i;
   var TOO_BIG = /\b(f-?[4-9]50|[45]500(hd)?|box truck|bus|rv|motor ?home|tractor|boat|camper|trailer|dump|forklift|excavator|skid ?steer)\b/i;
 
-  // job: { from, to, vehicle, large, runs: "yes" | "no" | "stuck", rush, auction }
+  // job: { from, to, vehicle, large, known (size comes from the model list), dually, runs: "yes" | "no" | "stuck", rush, auction }
   function price(job) {
     if (needsCall(job.from) || needsCall(job.to)) return { call: "place" };
     if (TOO_BIG.test(job.vehicle || "")) return { call: "vehicle" };
+    if (job.dually) return { call: "dually" }; // can be at the trailer's weight limit
     var out = road(HOME, job.from), haul = road(job.from, job.to), back = road(job.to, HOME);
     var empty = out.miles + back.miles, total = empty + haul.miles;
     var sum = PRICE.base + haul.miles * PRICE.loaded + empty * PRICE.empty + out.toll + haul.toll + back.toll;
     if (total > PRICE.dayMiles) sum += PRICE.overnight;
     sum -= Math.max(0, total - PRICE.farFrom) * PRICE.farOff;
     var extra = 0;
-    if (job.large || LARGE.test(job.vehicle || "")) extra += PRICE.large;
+    if (job.large || (!job.known && LARGE.test(job.vehicle || ""))) extra += PRICE.large;
     if (job.runs === "no") extra += PRICE.dead;
     if (job.runs === "stuck") extra += PRICE.stuck;
     if (job.auction) extra += PRICE.auction;
@@ -137,7 +138,6 @@ if (typeof document !== "undefined") (function () {
   var text = document.getElementById("send-text");
   var email = document.getElementById("send-email");
   var zips = null, towns = null, loading = null, failed = false;
-  var MAKES = "Acura,Audi,BMW,Buick,Cadillac,Chevrolet,Chrysler,Dodge,Fiat,Ford,Genesis,GMC,Honda,Hyundai,Infiniti,Jaguar,Jeep,Kia,Land Rover,Lexus,Lincoln,Mazda,Mercedes-Benz,Mercury,Mini,Mitsubishi,Nissan,Pontiac,Porsche,Ram,Saab,Saturn,Subaru,Tesla,Toyota,Volkswagen,Volvo".split(",");
   var ALIAS = { "manhattan": "new york", "new york city": "new york", "nyc": "new york", "queens": "jamaica" };
 
   function load() {
@@ -240,8 +240,47 @@ if (typeof document !== "undefined") (function () {
   function nice(day) {
     return new Date(day + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric" });
   }
+  var OTHER = "Other";
+  function options(select, first, names) {
+    select.textContent = "";
+    select.appendChild(new Option(first, ""));
+    names.forEach(function (n) { select.appendChild(new Option(n, n)); });
+    select.appendChild(new Option("Other or not listed", OTHER));
+  }
+  function modelMark() { // *, ^, + or "" for a listed model, null when it isn't one
+    var m = f.model.value;
+    if (!m || m === OTHER || !CARS[f.make.value]) return null;
+    var hit = CARS[f.make.value].split(",").filter(function (x) { return x.replace(/[*^+]$/, "") === m; })[0];
+    return hit ? (/[*^+]$/.exec(hit) || [""])[0] : null;
+  }
+  function fillModels() {
+    var make = f.make.value, known = CARS[make];
+    f.model.disabled = !known;
+    if (known) options(f.model, "Select", known.replace(/[*^+]/g, "").split(","));
+    else {
+      f.model.textContent = "";
+      f.model.appendChild(new Option(make ? "Type it below" : "Pick a make first", ""));
+    }
+  }
+  function isTruck() {
+    var mark = modelMark();
+    return mark === "*" || mark === "^";
+  }
+  // Show only the questions that fit the vehicle
+  function shape() {
+    var typed = f.make.value === OTHER || f.model.value === OTHER;
+    document.getElementById("q-other-box").hidden = !typed;
+    document.getElementById("q-truck").hidden = !isTruck();
+    document.getElementById("q-large-box").hidden = modelMark() !== null;
+  }
   function vehicle() {
-    return [f.year.value, f.make.value.trim(), f.model.value.trim()].filter(Boolean).join(" ");
+    var typed = f.make.value === OTHER || f.model.value === OTHER;
+    return [f.year.value, f.make.value === OTHER ? "" : f.make.value, typed ? f.other.value.trim() : f.model.value]
+      .concat(isTruck() ? [f.cab.value.toLowerCase(), f.bed.value, f.dually.value] : []).filter(Boolean).join(" ");
+  }
+  function large() {
+    var mark = modelMark();
+    return mark === null ? f.large.checked : mark === "*" || mark === "+";
   }
 
   function result() {
@@ -257,15 +296,16 @@ if (typeof document !== "undefined") (function () {
     if (d && d.getDay() === 0) return ["Pick another day", "We’re closed Sundays."];
     var rush = !!d && (day === today || Quote.holiday(d));
     var q = Quote.price({
-      from: from, to: to, vehicle: vehicle(), large: f.large.checked,
+      from: from, to: to, vehicle: vehicle(), large: large(), known: modelMark() !== null, dually: isTruck() && !!f.dually.value,
       runs: f.runs.value, rush: rush, auction: f.auction.checked
     });
-    if (q.call) return ["Call or text for a price", q.call === "place" ? "This one needs a quick look at the route first." : "This one needs a quick look at the vehicle first."];
+    if (q.call) return ["Call or text for a price", q.call === "place" ? "This one needs a quick look at the route first." : q.call === "dually" ? "Duallys are wide and heavy, so we check the exact truck first." : "This one needs a quick look at the vehicle first."];
     var trip = from.town + " to " + to.town + ", about " + q.miles + (q.miles === 1 ? " mile" : " miles");
     return [dollars(q.price), trip + ". Tolls included" + (rush ? ", with $50 for a same-day or holiday pickup." : "."), q];
   }
 
   function update() {
+    shape();
     var r = result(), flex = r[2] ? r[2].flex : 0;
     show(r[0], r[1], flex ? "Flexible on the date? From " + dollars(flex) + " when we’re already headed that way." : "");
     out.classList.toggle("has-price", !!r[2]);
@@ -273,7 +313,7 @@ if (typeof document !== "undefined") (function () {
     var lines = ["Hi Ruby, I'd like a quote.",
       "Pickup: " + f.pickup.value.trim(),
       "Delivery: " + f.delivery.value.trim(),
-      "Vehicle: " + vehicle() + (f.large.checked ? " (large)" : ""),
+      "Vehicle: " + vehicle() + (modelMark() === null && f.large.checked ? " (large)" : ""),
       "Condition: " + runs.parentNode.textContent.trim(),
       "Pickup date: " + (f.date.value ? nice(f.date.value) : "")];
     if (f.auction.checked) lines.push("Picking up from an auction");
@@ -287,17 +327,14 @@ if (typeof document !== "undefined") (function () {
 
   var now = new Date(), today = Quote.iso(now);
   for (var y = now.getFullYear() + 1; y >= 1950; y--) f.year.appendChild(new Option(y, y));
-  MAKES.forEach(function (m) {
-    var o = document.createElement("option");
-    o.value = m;
-    document.getElementById("q-makes").appendChild(o);
-  });
+  options(f.make, "Select", Object.keys(CARS));
+  f.make.addEventListener("change", fillModels);
   f.date.min = today > Quote.OPENS ? today : Quote.OPENS;
   suggest(f.pickup);
   suggest(f.delivery);
   form.addEventListener("focusin", load);
   form.addEventListener("input", function () { load(); update(); });
-  form.addEventListener("change", update);
+  form.addEventListener("change", update); // after fillModels, which runs on the select itself
   form.addEventListener("submit", function (e) { e.preventDefault(); });
   update();
   list.hidden = true;
